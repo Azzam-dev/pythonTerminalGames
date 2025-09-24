@@ -11,11 +11,29 @@ def line():
 
 def ensure_input(prompt_text, allowed):
     """
-    يضمن أن الإدخال أحد القيم المسموحة (تبقى تسأل حتى يكون صحيحًا).
+    يضمن أن الإدخال أحد القيم المسموحة (يدعم الأرقام العربية والإنجليزية).
     """
+    arabic_to_english = {
+        "٠": "0",
+        "١": "1",
+        "٢": "2",
+        "٣": "3",
+        "٤": "4",
+        "٥": "5",
+        "٦": "6",
+        "٧": "7",
+        "٨": "8",
+        "٩": "9",
+    }
+
     choice = input(prompt_text).strip()
+    if choice in arabic_to_english:
+        choice = arabic_to_english[choice]
+
     while choice not in allowed:
         choice = input("❌ اختيار غير صحيح! جرّب: " + "/".join(allowed) + ": ").strip()
+        if choice in arabic_to_english:
+            choice = arabic_to_english[choice]
     return choice
 
 def show_status(day, energy, coins, seeds, harvest, feed):
@@ -27,12 +45,6 @@ def show_status(day, energy, coins, seeds, harvest, feed):
 # ---------- Actions ----------
 
 def do_planting(energy, seeds, harvest):
-    """
-    الزراعة:
-    - تستهلك ١ طاقة.
-    - تحتاج بذور.
-    - نتيجة مع حظ (فشل/نجاح/نجاح كبير).
-    """
     if energy <= 0:
         print("😵 لا تملك طاقة كافية للزراعة اليوم.")
         return energy, seeds, harvest
@@ -60,11 +72,6 @@ def do_planting(energy, seeds, harvest):
     return energy, seeds, harvest
 
 def do_poultry(energy, feed, harvest, coins):
-    """
-    رعاية الدواجن:
-    - تستهلك ١ طاقة.
-    - إن توافر العلف: إمّا بيض (يزيد الحصاد) أو بيع يكسب عملات.
-    """
     if energy <= 0:
         print("😵 لا تملك طاقة كافية لرعاية الدواجن اليوم.")
         return energy, feed, harvest, coins
@@ -86,11 +93,6 @@ def do_poultry(energy, feed, harvest, coins):
     return energy, feed, harvest, coins
 
 def do_market(energy, coins, seeds, feed):
-    """
-    السوق:
-    - شراء بذور (٢ عملات/بذرة)
-    - شراء علف (١ عملة/وحدة)
-    """
     if energy <= 0:
         print("😵 لا تملك طاقة كافية للذهاب إلى السوق اليوم.")
         return energy, coins, seeds, feed
@@ -101,9 +103,9 @@ def do_market(energy, coins, seeds, feed):
     print("٢ - شراء علف (١ عملة للوحدة)")
     print("٣ - لا شيء / رجوع")
 
-    choice = ensure_input("ماذا تريد؟ (١/٢/٣): ", ["١", "٢", "٣"])
+    choice = ensure_input("ماذا تريد؟ (١/٢/٣): ", ["1", "2", "3"])
 
-    if choice == "١":
+    if choice == "1":
         qty = input("كم بذرة تريد شراءها؟ أدخل رقمًا صحيحًا: ").strip()
         while not qty.isdigit():
             qty = input("❌ أدخل رقمًا صحيحًا: ").strip()
@@ -115,7 +117,7 @@ def do_market(energy, coins, seeds, feed):
             print(f"✅ تم الشراء: {qty} بذور مقابل {cost} عملات.")
         else:
             print("💸 لا تملك عملات كافية.")
-    elif choice == "٢":
+    elif choice == "2":
         qty = input("كم وحدة علف تريد شراءها؟ أدخل رقمًا صحيحًا: ").strip()
         while not qty.isdigit():
             qty = input("❌ أدخل رقمًا صحيحًا: ").strip()
@@ -133,10 +135,6 @@ def do_market(energy, coins, seeds, feed):
     return energy, coins, seeds, feed
 
 def do_explore(energy, coins, harvest):
-    """
-    الاستكشاف:
-    - أحداث عشوائية: كنز، حشرة، تاجر متنقل، أو لا شيء.
-    """
     if energy <= 0:
         print("😵 لا تملك طاقة كافية للاستكشاف اليوم.")
         return energy, coins, harvest
@@ -164,11 +162,6 @@ def do_explore(energy, coins, harvest):
     return energy, coins, harvest
 
 def sell_harvest(harvest, coins):
-    """
-    بيع الحصاد:
-    - لا يستهلك طاقة.
-    - كل منتج = ٣ عملات.
-    """
     if harvest <= 0:
         print("🥕 لا تملك ما تبيعه الآن.")
         return harvest, coins
@@ -187,11 +180,6 @@ def sell_harvest(harvest, coins):
 # ---------- Win/Lose ----------
 
 def check_end(day, coins, harvest):
-    """
-    نهاية اليوم الخامس:
-    - فوز إذا coins >= 20 أو harvest >= 3
-    - غير ذلك خسارة.
-    """
     if day < 5:
         return None
     return "win" if (coins >= 20 or harvest >= 3) else "lose"
@@ -199,7 +187,6 @@ def check_end(day, coins, harvest):
 # ---------- Main Loop ----------
 
 def play():
-    # الحالة الأولية
     day = 1
     max_energy = 3
     energy = max_energy
@@ -224,22 +211,21 @@ def play():
         print("٥ - بيع الحصاد الآن 💰 (اختياري)")
         print("٦ - إنهاء اليوم والنوم 😴")
 
-        choice = ensure_input("\nاختر (١/٢/٣/٤/٥/٦): ", ["١", "٢", "٣", "٤", "٥", "٦"])
+        choice = ensure_input("\nاختر (١/٢/٣/٤/٥/٦): ", ["1", "2", "3", "4", "5", "6"])
 
-        if choice == "١":
+        if choice == "1":
             energy, seeds, harvest = do_planting(energy, seeds, harvest)
-        elif choice == "٢":
+        elif choice == "2":
             energy, feed, harvest, coins = do_poultry(energy, feed, harvest, coins)
-        elif choice == "٣":
+        elif choice == "3":
             energy, coins, seeds, feed = do_market(energy, coins, seeds, feed)
-        elif choice == "٤":
+        elif choice == "4":
             energy, coins, harvest = do_explore(energy, coins, harvest)
-        elif choice == "٥":
+        elif choice == "5":
             harvest, coins = sell_harvest(harvest, coins)
-        elif choice == "٦":
+        elif choice == "6":
             line()
             print("🛌 انتهى اليوم… تستعيد نشاطك مع النوم.")
-            # حدث مسائي خفيف
             if random.random() < 0.15:
                 print("🌙 مطر خفيف ليلاً… أجواء لطيفة للمزرعة.")
             energy = max_energy
@@ -261,7 +247,6 @@ def play():
                     print("🎉 مبروك!" if result == "win" else "⌛️ انتهت اللعبة دون تحقيق الهدف.")
                     break
 
-        # نفاد الطاقة قبل النوم يدفع ليوم جديد تلقائيًا
         if energy <= 0:
             print("\n⚠️ نفدت طاقتك اليوم. يجب أن تنام.")
             energy = max_energy
